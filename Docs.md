@@ -21,31 +21,29 @@ Validation will return an object that contains:
 ```ts
 import { Validation } from 'de-formed-validations';
 
-const DogValidation = () => new Validation<Dog>({
+export const PersonValidation = () => new Validation<Person>({
   name: [
-    {
-      errorMessage: 'Cannot be Bob.',
-      validation: (val: string) => val.toLowerCase() !== 'bob',
-    },
     {
       errorMessage: 'Name is required.',
       validation: (val: string) => val.length > 0,
+    },    
+    {
+      errorMessage: 'Must only contain letters.',
+      validation: (val: string) => /^[a-zA-Z]+$/.test(val);,
     },
   ],
-  breed: [
+  age: [
     {
-      errorMessage: 'Cannot be Ross if name is Bob.',
-      validation: (val: string, state: any) => {
-        return state.name.trim().toLowerCase() === 'bob'
-          ? val.toLowerCase() === 'ross'
-          : true;
-      }
-    },
+      errorMessage: 'Cannot be boomer.',
+      validation: (age: number) => val < 60,
+    },   
+  ],
+  pets: [
     {
-      errorMessage: 'Breed is required.',
-      validation: (val: string) => val.length > 0,
-    },
-  ]
+      errorMessage: 'Must have at least 1 pet.',
+      validation: (val: any[]) => val.length > 0,
+    },   
+  ],
 });
 ```
 
@@ -56,7 +54,11 @@ Get the current error stored for a property on the [validationState](#validation
 
 #### Example:
 ```
-// validation state
+import { PersonValidation } from '...';
+const { validate } = new PersonValidation();
+
+validate('age', 70);
+// will produce the validation state
 {
   age: {
     isValid: false,

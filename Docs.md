@@ -19,7 +19,7 @@ useValidation will return an object that contains:
 
 #### Example:
 ```ts
-useValidation<Dog>({
+const DogValidation = () => new Validation<Dog>({
   name: [
     {
       errorMessage: 'Cannot be Bob.',

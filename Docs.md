@@ -167,10 +167,17 @@ const validation = validateAll(state);
 Updates the [validationState](#validationState) if the validation succeeds. Returns the boolean result of the validation function. End-user research has shown that it is a best practice to avoid showing errors while a user is in the process of entering data in an input. In these patterns, onBlur or submission events will typically drive error generation, and validateIfTrue will listen for when a user reaches a valid state so the error is immediately removed. 
 
 ```tsx
+// Name is required example
+
 state.name = '';
 const validation = validateIfTrue('name', state.name);
 // validation --> false
 // validationState --> no change
+
+state.name = 'Chuck Norris';
+const validation = validateIfTrue('name', state.name);
+// validation --> true
+// validationState --> updated
 ```
 
 ***

@@ -79,6 +79,12 @@ const error = getError('age');
 Get the current valid state stored for a property on the [validationState](#validationState). If the property does not exist on the validation schema, getFieldValid will return true by default.
 
 #### Example:
+```tsx
+import { PersonValidation } from '...';
+const { getFieldValid, validate } = new PersonValidation();
+
+validate('age', 70);
+```
 ```
 // validation state
 {
@@ -123,12 +129,15 @@ const canSubmit = isValid;
 Executes a validation function on a value and updates the [validationState](#validationState). Returns true if all validations pass. Returns false if any validations fail. Validate is the function behind the scenes that generates all updates to the validationState.
 
 #### Example:
+```tsx
+import { PersonValidation } from '...';
+const { validate } = new PersonValidation();
 ```
-validation state
+// starting validation state
 {
   name: {
     isValid: true,
-    errorMessage: 'Name is required.',
+    errorMessage: '',
   },
 }
 ```
@@ -138,13 +147,10 @@ const validation = validate('name', state.name);
 // validation --> true
 // no change to validation state
 ```
-
 ```tsx
 state.name = '';
 const validation = validate('name', state.name);
 // validation --> false
-```
-```
 // updated validation state
 {
   name: {

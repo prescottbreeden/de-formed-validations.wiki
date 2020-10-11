@@ -5,7 +5,7 @@ Code blocks with ```// validation state ``` show a sample read-only [validationS
 ### Validate
 JavaScript class that receives the validation schema as its constructor argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
 
-useValidation will return an object that contains:
+new Validate will return an object that contains:
 * [getError](#getError)
 * [getFieldValid](#getFieldValid)
 * [isValid](#isValid)

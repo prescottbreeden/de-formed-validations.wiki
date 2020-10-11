@@ -60,7 +60,7 @@ const { validate } = new PersonValidation();
 validate('age', 70);
 ```
 ```
-// will produce the validation state
+// will update the validation state automatically with:
 {
   age: {
     isValid: false,
@@ -100,15 +100,15 @@ A boolean that will be true if there are no errors in the [validationState](#val
 
 #### Example:
 ```
-// validation state
+// example validation state in a valid state
 {
   name: {
     isValid: true,
-    errorMessage: 'Name is required.',
+    errorMessage: '',
   },
   age: {
     isValid: true,
-    errorMessage: 'Cannot be a boomer.',
+    errorMessage: '',
   }
 }
 ```

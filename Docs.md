@@ -53,11 +53,13 @@ export const PersonValidation = () => new Validation<Person>({
 Get the current error stored for a property on the [validationState](#validationState). If the property does not exist on the validation schema or there are no current errors for the property, getError will return an empty string.
 
 #### Example:
-```
+```tsx
 import { PersonValidation } from '...';
 const { validate } = new PersonValidation();
 
 validate('age', 70);
+```
+```
 // will produce the validation state
 {
   age: {

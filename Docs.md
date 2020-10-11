@@ -152,6 +152,8 @@ const validation = validate('name', state.name);
 state.name = '';
 const validation = validate('name', state.name);
 // validation --> false
+```
+```
 // updated validation state
 {
   name: {

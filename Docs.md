@@ -133,6 +133,7 @@ Executes a validation function on a value and updates the [validationState](#val
 import { PersonValidation } from '...';
 const { validate } = new PersonValidation();
 ```
+```
 // starting validation state
 {
   name: {

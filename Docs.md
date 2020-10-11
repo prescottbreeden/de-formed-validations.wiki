@@ -2,10 +2,10 @@
 Code blocks with ```// validation state ``` show a sample read-only [validationState](#validationState) and how various methods interact with it. Because all of Validate's methods are dependent on this object, providing this seemed the best way to document the behaviour. "State" is short-hand for an object that contains all of the form values to be tested against the defined schema. ```{...}``` represents that other code has been removed from the example to reduce potential confusion.
 
 ***
-### Validate
+### Validation
 JavaScript class that receives the validation schema as its constructor argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
 
-new Validate will return an object that contains:
+Validation will return an object that contains:
 * [getError](#getError)
 * [getFieldValid](#getFieldValid)
 * [isValid](#isValid)
@@ -19,6 +19,8 @@ new Validate will return an object that contains:
 
 #### Example:
 ```ts
+import { Validation } from 'de-formed-validations';
+
 const DogValidation = () => new Validation<Dog>({
   name: [
     {

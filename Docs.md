@@ -2,8 +2,8 @@
 Code blocks with ```// validation state ``` demonstrate a sample [validationState](#validationState) and how various functions interact with it. "State" is short-hand for an object that contains all of the form values to be tested against the defined schema. ```{...}``` represents that other code has been removed from the example to reduce potential confusion.
 
 ***
-### useValidation
-React hook that receives the validation schema as its argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
+### Validate
+JavaScript class that receives the validation schema as its constructor argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
 
 useValidation will return an object that contains:
 * [getError](#getError)

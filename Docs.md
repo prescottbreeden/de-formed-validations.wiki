@@ -49,6 +49,53 @@ export const PersonValidation = () => new Validation<Person>({
 
 ***
 
+### useValidation
+React hook that receives the validation schema as its argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
+
+Validation will return an object that contains:
+* [getError](#getError)
+* [getFieldValid](#getFieldValid)
+* [isValid](#isValid)
+* [validate](#validate)
+* [validateAll](#validateAll)
+* [validateIfTrue](#validateIfTrue)
+* [validateOnBlur](#validateOnBlur)
+* [validateOnChange](#validateOnChange)
+* [validationErrors](#validationErrors)
+* [validationState](#validationState)
+
+#### Example:
+```ts
+import { useValidation } from 'de-formed-validations';
+
+export const PersonValidation: React.FC = () => useValidation<Person>({
+  name: [
+    {
+      errorMessage: 'Name is required.',
+      validation: (val: string) => val.length > 0,
+    },
+    {
+      errorMessage: 'Must only contain letters.',
+      validation: (val: string) => /^[a-zA-Z]+$/.test(val);,
+    },
+  ],
+  age: [
+    {
+      errorMessage: 'Cannot be boomer.',
+      validation: (age: number) => val < 60,
+    },   
+  ],
+  pets: [
+    {
+      errorMessage: 'Must have at least 1 pet.',
+      validation: (val: any[]) => val.length > 0,
+    },   
+  ],
+});
+```
+
+***
+
 ### getError
 Get the current error stored for a property on the [validationState](#validationState). If the property does not exist on the validation schema or there are no current errors for the property, getError will return an empty string.
 

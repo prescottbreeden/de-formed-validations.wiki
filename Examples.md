@@ -1,296 +1,233 @@
-## API 
-Code blocks with ```// validation state ``` show a sample read-only [validationState](#validationState) and how various methods interact with it. Because all of Validate's methods are dependent on this object, providing this seemed the best way to document the behaviour. "State" is short-hand for an object that contains all of the form values to be tested against the defined schema. ```{...}``` represents that other code has been removed from the example to reduce potential confusion.
-
-***
-### Validation
-JavaScript class that receives the validation schema as its constructor argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
-
-Validation will return an object that contains:
-* [getError](#getError)
-* [getFieldValid](#getFieldValid)
-* [isValid](#isValid)
-* [validate](#validate)
-* [validateAll](#validateAll)
-* [validateIfTrue](#validateIfTrue)
-* [validateOnBlur](#validateOnBlur)
-* [validateOnChange](#validateOnChange)
-* [validationErrors](#validationErrors)
-* [validationState](#validationState)
-
-#### Example:
-```ts
-import { Validation } from 'de-formed-validations';
-
-export const PersonValidation = () => new Validation<Person>({
-  name: [
-    {
-      errorMessage: 'Name is required.',
-      validation: (val: string) => val.length > 0,
-    },    
-    {
-      errorMessage: 'Must only contain letters.',
-      validation: (val: string) => /^[a-zA-Z]+$/.test(val);,
-    },
-  ],
-  age: [
-    {
-      errorMessage: 'Cannot be boomer.',
-      validation: (age: number) => val < 60,
-    },   
-  ],
-  pets: [
-    {
-      errorMessage: 'Must have at least 1 pet.',
-      validation: (val: any[]) => val.length > 0,
-    },   
-  ],
-});
-```
+## More Examples
+* [Codependent Validation Example](#codependent-validation)
+* [Nested/Dynamic Validation Example](#nested-forms)
 
 ***
 
-### useValidation
-React hook that receives the validation schema as its argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
+## Codependent Validation
+There are times when two or more fields on a form are inextricably linked to one another, but generating separate validation messages could lead to confusion. For example, say you have a validation that is dependent on another field that stipulates if Back to the Future is selected from one list, that the only acceptable rating is 10/10. In this situation, a user could select a rating first, then select the movie, and the validation wouldn't trigger until after the form submission.  For a small form this might be an accepted cost, but if it is a long form, it would be nice to let the user know right away that they have entered an invalid state.
 
-Validation will return an object that contains:
-* [getError](#getError)
-* [getFieldValid](#getFieldValid)
-* [isValid](#isValid)
-* [validate](#validate)
-* [validateAll](#validateAll)
-* [validateIfTrue](#validateIfTrue)
-* [validateOnBlur](#validateOnBlur)
-* [validateOnChange](#validateOnChange)
-* [validationErrors](#validationErrors)
-* [validationState](#validationState)
-
-#### Example:
-```ts
-import { useValidation } from 'de-formed-validations';
-
-export const PersonValidation = () => useValidation<Person>({
-  name: [
-    {
-      errorMessage: 'Name is required.',
-      validation: (val: string) => val.length > 0,
-    },
-    {
-      errorMessage: 'Must only contain letters.',
-      validation: (val: string) => /^[a-zA-Z]+$/.test(val);,
-    },
-  ],
-  age: [
-    {
-      errorMessage: 'Cannot be boomer.',
-      validation: (age: number) => val < 60,
-    },   
-  ],
-  pets: [
-    {
-      errorMessage: 'Must have at least 1 pet.',
-      validation: (val: any[]) => val.length > 0,
-    },   
-  ],
-});
-```
-
-***
-
-### getError
-Get the current error stored for a property on the [validationState](#validationState). If the property does not exist on the validation schema or there are no current errors for the property, getError will return an empty string.
-
-#### Example:
+Codependent Validation is easily accomplished by creating a function that stipulates which properties of the schema should execute with validateAll. See "validateTogether" below:
 ```tsx
-import { PersonValidation } from '...';
-const { validate } = new PersonValidation();
+import React, { useState, FC } from 'react';
+import { Dog } from 'types';
+import { DogValidation } from 'examples/validationSchemas/Dog.validation';
 
-validate('age', 70);
-```
-```
-// will update the validation state automatically with:
-{
-  age: {
-    isValid: false,
-    errorMessage: 'Cannot be a boomer.',
-  }
-}
-```
-```tsx
-const error = getError('age');
-// error --> 'Cannot be a boomer.'
-```
+export const Example2: FC = () => {
 
-***
+  const [state, setState] = useState<Dog>({
+    name: '',
+    breed: '',
+  });
 
-### getFieldValid
-Get the current valid state stored for a property on the [validationState](#validationState). If the property does not exist on the validation schema, getFieldValid will return true by default.
+  const v = DogValidation();
 
-#### Example:
-```tsx
-import { PersonValidation } from '...';
-const { getFieldValid, validate } = new PersonValidation();
-
-validate('age', 70);
-```
-```
-// validation state
-{
-  age: {
-    isValid: false,
-    errorMessage: 'Cannot be a boomer.',
-  }
-}
-```
-```tsx
-const valid = getFieldValid('age');
-// valid --> false
-```
-
-***
-
-### isValid
-A boolean that will be true if there are no errors in the [validationState](#validationState).
-
-#### Example:
-```
-// example validation state in a valid state
-{
-  name: {
-    isValid: true,
-    errorMessage: '',
-  },
-  age: {
-    isValid: true,
-    errorMessage: '',
-  }
-}
-```
-```tsx
-const canSubmit = isValid;
-// canSubmit --> true
-```
-
-***
-
-### validate
-Executes a validation function on a value and updates the [validationState](#validationState). Returns true if all validations pass. Returns false if any validations fail. Validate is the function behind the scenes that generates all updates to the validationState.
-
-#### Example:
-```tsx
-import { PersonValidation } from '...';
-const { validate } = new PersonValidation();
-```
-```
-// starting validation state
-{
-  name: {
-    isValid: true,
-    errorMessage: '',
-  },
-}
-```
-```tsx
-state.name = 'Bob Ross';
-const validation = validate('name', state.name);
-// validation --> true
-// no change to validation state
-```
-```tsx
-state.name = '';
-const validation = validate('name', state.name);
-// validation --> false
-```
-```
-// updated validation state
-{
-  name: {
-    isValid: false,
-    errorMessage: 'Name is required.',
-  },
-}
-```
-
-***
-
-### validateAll
-Runs [validate](#validate) on each property of an object and updates the [validationState](#validationState). Returns true if all validations pass.
-
-#### Example:
-```tsx
-const validation = validateAll(state);
-// validation --> boolean
-```
-
-***
-
-### validateIfTrue
-Updates the [validationState](#validationState) if the validation succeeds. Returns the boolean result of the validation function. End-user research has shown that it is a best practice to avoid showing errors while a user is in the process of entering data in an input. In these patterns, onBlur or submission events will typically drive error generation, and validateIfTrue will listen for when a user reaches a valid state so the error is immediately removed. 
-
-```tsx
-// Name is required example
-
-state.name = '';
-const validation = validateIfTrue('name', state.name);
-// validation --> false
-// validationState --> no change
-
-state.name = 'Chuck Norris';
-const validation = validateIfTrue('name', state.name);
-// validation --> true
-// validationState --> updated
-```
-
-***
-
-### validateOnBlur
-A function that takes state as an argument and returns a new function which takes an event as an argument. When the function is invoked, it will call [validate](#validate) on the property matching the name of the event.
-
-_This function is syntactic sugar and is identical to calling **validate** on a blur event._
-
-#### Example:
-```ts
-const handleBlur = handleOnBlur(state);
-```
-```tsx
-<input name="name" onBlur={handleBlur} {...} />
-```
-
-***
-
-### validateOnChange
-A function that takes as its arguments 1) a function which receives an onChange event, 2) state, and returns a new function which takes an onChange event as an argument and calls [validateIfTrue](#validateIfTrue) on the property matching the name of the event. 
-
-_This function is syntactic sugar and is identical to calling **validateIfTrue** from inside the onChange function._
-
-#### Example:
-```ts
-const onChange = (event: any) => { ... };
-const handleChange = handleOnChange(onChange, state);
-```
-```tsx
-<input name="name" onChange={handleChange} {...} />
-```
-
-***
-
-### validationErrors
-A read-only array of strings with all current error messages in the validation state.
-
-***
-
-### validationState
-A read-only object that tracks the validation information defined by the schema.
-
-```tsx
-interface ValidationState {
-  [key: string]: {
-    isValid: boolean;
-    error: string;
+  const validateTogether = (name: string, data: any) => {
+    const properties = ['name', 'breed'];
+    properties.includes(name) && v.validateAll(data, properties);
   };
+
+  const handleChange = (event: any) => {
+    { ... }
+    validateTogether(name, updatedState);
+  };
+
+  const handleBlur = (event: any) => {
+    const { name } = event.target;
+    validateTogether(name, state);
+  };
+
+  const handleSubmit = (e: any) => { ... };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div>
+        <label>Name</label>
+        <input
+          name="name"
+          onBlur={handleBlur}
+          onChange={handleChange}
+          value={state.name}
+        />
+        {v.getError('name') && <p>{v.getError('name')}</p>}
+      </div>
+      <div>
+        <label>Breed</label>
+        <input
+          name="breed"
+          onBlur={handleBlur}
+          onChange={handleChange}
+          value={state.breed}
+        />
+        {v.getError('breed') && <p>{v.getError('breed')}</p>}
+      </div>
+      <button>Submit</button>
+    </form>
+  );
 };
 ```
 
 ***
 
-### More about "state" as an argument
-When supplying a validation function with an argument for state, it is assumed that state is the object containing the property of the validation (e.g. "state" for a Dog validation will assume that the argument is a dog object). This is an assumption which can be broken to handle edge cases if needed.
+## Nested Forms
+Nesting is not uncommon when handling dynamic forms where a user can add as many inputs as they need. Below is an example of a hypothetical form where additional
+dogs can be added by the user to the form, each requiring editing and submission validations.
+
+### Nested Validation Schema
+```tsx
+import {useValidation} from 'validation.hook';
+import {Person, Dog} from 'types';
+import {DogValidation} from './Dog.validation';
+
+export const PersonValidation = () => {
+  const { validateAll: validateDog } = DogValidation();
+  return useValidation<Person>({
+    name: [
+      {
+        errorMessage: 'Must be Bob Ross.',
+        validation: (val: string) => {
+          return val.toLowerCase() === 'bob ross';
+        }
+      },
+      {
+        errorMessage: 'Name is required.',
+        validation: (val: string) => val.length > 0,
+      },
+    ],
+    age: [
+      {
+        errorMessage: 'Cannot be boomer.',
+        validation: (val: number) => val < 50,
+      },
+      {
+        errorMessage: 'Must be at least 18.',
+        validation: (val: number) => val >= 18,
+      },
+    ],
+    dog: [
+      {
+        errorMessage: 'All Dogs must be valid.',
+        validation: (dogs: Dog[]) => {
+          return dogs.reduce((prev: any, dog: Dog) => validateDog(dog), true);
+        }
+      }
+    ]
+  });
+};
+```
+### Top Level Form:
+```tsx
+import React, { useState, FC } from 'react';
+import { Dog, Person, emptyPerson } from 'types';
+import { PersonValidation } from 'examples/validationSchemas/Person.validation';
+import { DogForm } from './DogForm';
+import { upsertItem } from 'util/utilities';
+
+export const Example3: FC = () => {
+
+  const [state, setState] = useState<Person>(emptyPerson());
+  const [runValidations, setRunValidations] = useState<boolean>(false);
+
+  const {
+    validateAll,
+    validateOnBlur,
+    validateOnChange,
+    getError,
+  } = PersonValidation();
+
+  const onPersonChange = (event: any) => { ... };
+  const handleOnChange = validateOnChange(onPersonChange, state);
+  const handleOnBlur = validateOnBlur(state);
+  const handleDogChange = (index: number) => (event: any) => { ... };
+  const handleSubmit = (e: any) => { ... };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div>
+        <label>Name</label>
+        <input
+          name="name"
+          onBlur={handleOnBlur}
+          onChange={handleOnChange}
+          value={state.name}
+        />
+        {getError('name') && <p>{getError('name')}</p>}
+      </div>
+      <div>
+        <label>Age</label>
+        <input
+          name="age"
+          onBlur={handleOnBlur}
+          onChange={handleOnChange}
+          value={state.age}
+        />
+        {getError('age') && <p>{getError('age')}</p>}
+      </div>
+      {state.dog.map((dog: Dog, index: number) => (
+        <DogForm
+          key={index}
+          dog={dog}
+          onChange={handleDogChange(index)}
+          runValidations={runValidations}
+        />
+      ))}
+      <button>Submit</button>
+    </form>
+  );
+};
+```
+### Nested Form Element:
+```tsx
+import React, {FC, useEffect} from 'react';
+import { Dog } from 'types';
+import { DogValidation } from 'examples/validationSchemas/Dog.validation';
+
+type DogFormProps = {
+  dog: Dog;
+  onChange: (event: any) => any;
+  runValidations: boolean;
+};
+
+export const DogForm: FC<DogFormProps> = (props) => {
+
+  const { dog, onChange, runValidations } = props;
+  const {
+    validateOnBlur,
+    validateOnChange,
+    getError,
+    validateAll,
+  } = DogValidation();
+
+  const handleDogBlur = validateOnBlur(dog);
+  const handleDogChange = validateOnChange(onChange, dog);
+
+  useEffect(() => {
+    runValidations && validateAll(dog);
+  }, [runValidations]);
+
+  return (
+    <>
+      <div>
+        <label>Dog Name</label>
+        <input
+          name="name"
+          onBlur={handleDogBlur}
+          onChange={handleDogChange}
+          value={dog.name}
+        />
+        {getError('name') && <p>{getError('name')}</p>}
+      </div>
+      <div>
+        <label>Breed</label>
+        <input
+          name="breed"
+          onBlur={handleDogBlur}
+          onChange={handleDogChange}
+          value={dog.breed}
+        />
+        {getError('breed') && <p>{getError('breed')}</p>}
+      </div>
+    </>
+  );
+};
+```

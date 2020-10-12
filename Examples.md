@@ -10,8 +10,8 @@ There are times when two or more fields on a form are inextricably linked to one
 Codependent Validation is easily accomplished by creating a function that stipulates which properties of the schema should execute with validateAll. See "validateTogether" below:
 ```tsx
 import React, { useState, FC } from 'react';
-import { Dog } from 'types';
-import { DogValidation } from 'examples/validationSchemas/Dog.validation';
+import { Dog } from '...';
+import { DogValidation } from '...';
 
 export const Example2: FC = () => {
 
@@ -70,14 +70,34 @@ export const Example2: FC = () => {
 ***
 
 ## Nested Forms
-Nesting is not uncommon when handling dynamic forms where a user can add as many inputs as they need. Below is an example of a hypothetical form where additional
-dogs can be added by the user to the form, each requiring editing and submission validations.
+Nesting is not uncommon when handling dynamic forms where a user can add as many inputs as they need. Below is an example of a hypothetical form where additional dogs can be added by the user to the form, each requiring editing and submission validations.
 
 ### Nested Validation Schema
 ```tsx
-import {useValidation} from 'validation.hook';
-import {Person, Dog} from 'types';
-import {DogValidation} from './Dog.validation';
+import {useValidation} from 'de-formed-validations';
+import {Person, Dog} from '...';
+
+export const DogValidation = () => {
+  return useValidation<Person>({
+    name: [
+      {
+        errorMessage: 'Name is required.',
+        validation: (val: string) => val.length > 0,
+      },
+    ],
+    breed: [
+      {
+        errorMessage: 'Must be a breed from valid list.',
+        validation: (val: string) => breedList.includes(val),
+      },
+    ],
+  });
+};
+```
+```tsx
+import {useValidation} from 'de-formed-validations';
+import {Person, Dog} from '...';
+import {DogValidation} from '...';
 
 export const PersonValidation = () => {
   const { validateAll: validateDog } = DogValidation();
@@ -89,16 +109,8 @@ export const PersonValidation = () => {
           return val.toLowerCase() === 'bob ross';
         }
       },
-      {
-        errorMessage: 'Name is required.',
-        validation: (val: string) => val.length > 0,
-      },
     ],
     age: [
-      {
-        errorMessage: 'Cannot be boomer.',
-        validation: (val: number) => val < 50,
-      },
       {
         errorMessage: 'Must be at least 18.',
         validation: (val: number) => val >= 18,

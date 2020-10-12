@@ -68,7 +68,7 @@ Validation will return an object that contains:
 ```ts
 import { useValidation } from 'de-formed-validations';
 
-export const PersonValidation: React.FC = () => useValidation<Person>({
+export const PersonValidation = () => useValidation<Person>({
   name: [
     {
       errorMessage: 'Name is required.',

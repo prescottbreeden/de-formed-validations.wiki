@@ -120,7 +120,7 @@ export const PersonValidation = () => {
       {
         errorMessage: 'All Dogs must be valid.',
         validation: (dogs: Dog[]) => {
-          return dogs.reduce((prev: any, dog: Dog) => validateDog(dog), true);
+          return dogs.reduce((prev: boolean, dog: Dog) => validateDog(dog), true);
         }
       }
     ]

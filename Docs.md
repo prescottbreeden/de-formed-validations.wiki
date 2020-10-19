@@ -4,7 +4,7 @@ Code blocks with ```// validation state ``` show a sample read-only [validationS
 ***
 
 ### More about "state" as an argument
-When supplying a validation function with an argument for state, it is assumed that state is the object containing the property of the validation (e.g. "state" for a Person validation will assume that the argument is a Person object). This is an assumption which can be broken, however it will result in [validateAll](#validateAll) not behaving as expected. If validation functions break away from the pattern of (property, state) => bool, group validations can be more carefully handled with [validateCustom](#validateCustom).
+When supplying a validation function with an argument for state, it is assumed that state is the object containing the property of the validation (e.g. "state" for a Person validation will assume that the argument is a Person object and the keys of that object reflect the keys of the validation schema). This is an assumption which can be broken, however it will result in [validateAll](#validateAll) not behaving as expected. If validation functions break away from the pattern of (property, objectWithProperty) => bool, group validations can be more carefully handled with [validateCustom](#validateCustom).
 
 ***
 
@@ -218,7 +218,7 @@ resetValidationState();
 ***
 
 ### validate
-Executes a validation function on a value and updates the [validationState](#validationState). Returns true if all validations pass. Returns false if any validations fail. Validate is the function behind the scenes that generates all updates to the validationState.
+Executes a validation function on a value and updates the [validationState](#validationState). Returns true if all validations pass. Returns false if any validations fail. Validate is the function behind the scenes that generates all updates to the validationState. Validate can receive an optional 3rd parameter of state if the validation function in the validation schema needs it.
 
 #### Example:
 ```tsx
@@ -239,6 +239,12 @@ state.name = 'Bob Ross';
 const validation = validate('name', state.name);
 // validation --> true
 // no change to validation state
+```
+Or...
+```tsx
+state.name = 'Bob Ross';
+const validation = validate('name', state.name, state);
+// state is optional parameter
 ```
 ```tsx
 state.name = '';

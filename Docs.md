@@ -2,6 +2,12 @@
 Code blocks with ```// validation state ``` show a sample read-only [validationState](#validationState) and how various methods interact with it. Because all of Validate's methods are dependent on this object, providing this seemed the best way to document the behaviour. "State" is short-hand for an object that contains all of the form values to be tested against the defined schema. ```{...}``` represents that other code has been removed from the example to reduce potential confusion.
 
 ***
+
+### More about "state" as an argument
+When supplying a validation function with an argument for state, it is assumed that state is the object containing the property of the validation (e.g. "state" for a Person validation will assume that the argument is a Person object). This is an assumption which can be broken, however it will result in [validateAll](#validateAll) not behaving as expected. If validation functions break away from the pattern of (property, state) => bool, group validations can be more carefully handled with [validateCustom](#validateCustom).
+
+***
+
 ### Validation
 JavaScript class that receives the validation schema as its constructor argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
 
@@ -12,6 +18,7 @@ Validation will return an object that contains:
 * [resetValidationState](#resetValidationState)
 * [validate](#validate)
 * [validateAll](#validateAll)
+* [validateCustom](#validateCustom)
 * [validateIfTrue](#validateIfTrue)
 * [validateOnBlur](#validateOnBlur)
 * [validateOnChange](#validateOnChange)
@@ -60,6 +67,7 @@ Validation will return an object that contains:
 * [resetValidationState](#resetValidationState)
 * [validate](#validate)
 * [validateAll](#validateAll)
+* [validateCustom](#validateCustom)
 * [validateIfTrue](#validateIfTrue)
 * [validateOnBlur](#validateOnBlur)
 * [validateOnChange](#validateOnChange)
@@ -260,6 +268,78 @@ const validation = validateAll(state);
 
 ***
 
+### validateCustom
+Takes an array of custom arguments to runs [validate](#validate) on and updates the [validationState](#validationState). Returns true if all validations pass.  If validateCustom receives a second parameter for state, that state will be used by default with each object of the array being validated. Use cases for validate custom are not common but have arisen during highly complex business logic validations as well as during multi-state backend routing validation for example during a register or login request where you might want to validate the data differently in the context of an existing vs non-existing user.
+
+#### Example:
+```tsx
+// server registration validation
+import {Validation} from 'de-formed-validations';
+import { User } from '...';
+import { validEmail } from '...';
+
+export const registerValidations = () =>
+  new Validation<User>({
+    username: [
+      {
+        errorMessage: 'Username must be longer than 2 characters.',
+        validation: (username: string, _) => {
+          return username.trim().length > 2;
+        },
+      },
+      {
+        errorMessage: 'Username is already taken',
+        validation: (_, dbData: User | undefined) => {
+          return dbData === undefined;
+        },
+      },
+    ],
+    email: [
+      {
+        errorMessage: 'Must be a valid email',
+        validation: (email: string, _) => {
+          return validEmail(email.trim());
+        },
+      },
+      {
+        errorMessage: 'Email is already registered',
+        validation: (_, dbData: User | undefined) => {
+          return dbData === undefined;
+        },
+      },
+    ],
+    password: [
+      {
+        errorMessage: 'Password cannot be password',
+        validation: (password: string, _) => {
+          return password.trim() !== 'password';
+        },
+      },
+    ],
+  });
+```
+```tsx
+// server controller logic
+const { username, email, password } = data;
+
+const usernameExists = await User.findOne({ username });
+const emailExists = await User.findOne({ email });
+
+const v = registerValidations();
+const valid = v.validateCustom([
+  { key: 'username', value: username, state: usernameExists },
+  { key: 'email', value: email, state: emailExists },
+  { key: 'password', value: password, state: null },
+]);
+
+if (!valid) {
+  // handle errors
+}
+```
+
+
+***
+
 ### validateIfTrue
 Updates the [validationState](#validationState) if the validation succeeds. Returns the boolean result of the validation function. End-user research has shown that it is a best practice to avoid showing errors while a user is in the process of entering data in an input. In these patterns, onBlur or submission events will typically drive error generation, and validateIfTrue will listen for when a user reaches a valid state so the error is immediately removed. 
 
@@ -326,9 +406,3 @@ interface ValidationState {
   };
 };
 ```
-
-***
-
-### More about "state" as an argument
-When supplying a validation function with an argument for state, it is assumed that state is the object containing the property of the validation (e.g. "state" for a Dog validation will assume that the argument is a dog object). This is an assumption which can be broken to handle edge cases if needed.
-

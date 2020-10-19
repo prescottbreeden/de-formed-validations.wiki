@@ -176,8 +176,8 @@ A boolean that will be true if there are no errors in the [validationState](#val
 }
 ```
 ```tsx
-const canSubmit = isValid;
-// canSubmit --> true
+const { isValid } = PersonValidation();
+// isValid --> true
 ```
 
 ***

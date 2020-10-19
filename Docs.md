@@ -179,7 +179,7 @@ A function that will reset the validation state to its initial truthy state.  Us
 
 #### Example:
 ```
-// validation state
+// validation state in a falsey state
 {
   age: {
     isValid: false,
@@ -194,7 +194,7 @@ resetValidationState();
 // isValid --> true
 ```
 ```
-// validation state
+// validation state returned to initial truthy state
 {
   age: {
     isValid: true,

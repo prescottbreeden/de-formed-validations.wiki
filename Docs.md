@@ -269,9 +269,9 @@ const validation = validateAll(state);
 ***
 
 ### validateCustom
-Takes an array of custom arguments to runs [validate](#validate) on and updates the [validationState](#validationState). Returns true if all validations pass.  If validateCustom receives a second parameter for state, that state will be used by default with each object of the array being validated. Use cases for validate custom are not common but have arisen during highly complex business logic validations as well as during multi-state backend routing validation for example during a register or login request where you might want to validate the data differently in the context of an existing vs non-existing user.
+Takes an array of custom arguments to call [validate](#validate) with and updates the [validationState](#validationState). Returns true if all validations pass.  If validateCustom receives a second parameter for state, that state will be used by default with each object of the array being validated. Use cases for validate custom are not common but have arisen during highly complex business logic validations as well as during multi-state backend routing validation for example during a register or login request where you might want to validate the data differently in the context of an existing vs non-existing user.
 
-#### Example:
+#### Example 1:
 ```tsx
 // server registration validation
 import {Validation} from 'de-formed-validations';
@@ -325,8 +325,8 @@ const { username, email, password } = data;
 const usernameExists = await User.findOne({ username });
 const emailExists = await User.findOne({ email });
 
-const v = registerValidations();
-const valid = v.validateCustom([
+const { validateCustom } = registerValidations();
+const valid = validateCustom([
   { key: 'username', value: username, state: usernameExists },
   { key: 'email', value: email, state: emailExists },
   { key: 'password', value: password, state: null },
@@ -336,7 +336,19 @@ if (!valid) {
   // handle errors
 }
 ```
-
+#### Example 2:
+```tsx
+const person = {
+  firstName: 'Bob',
+  lastName: 'Ross',
+  pets: ['dogs', 'cats', 'llamas'],
+  neighbor: { ... }
+}
+const valid = validateCustom([
+  { key: 'hasLlamas', value: person.pets },
+  { key: 'neighborIsMrRogers', value: person.neighbor },
+], state: person);
+```
 
 ***
 

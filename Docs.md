@@ -178,6 +178,10 @@ const canSubmit = isValid;
 A function that will reset the validation state to its initial truthy state.  Useful for situations where either an already rendered form may dynamically receive new data on an event and the previous validation state needs to be cleared or if a form needs to be cleared of all data.
 
 #### Example:
+```tsx
+import { PersonValidation } from '...';
+const { isValid, resetValidationState } = new PersonValidation();
+```
 ```
 // validation state in a falsey state
 {
@@ -188,9 +192,10 @@ A function that will reset the validation state to its initial truthy state.  Us
 }
 ```
 ```tsx
-const { resetValidationState, isValid } = PersonValidation();
 // isValid --> false
+
 resetValidationState();
+
 // isValid --> true
 ```
 ```

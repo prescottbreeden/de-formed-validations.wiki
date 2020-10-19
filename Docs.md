@@ -1,5 +1,5 @@
 ## API 
-Code blocks with ```// validation state ``` show a sample read-only [validationState](#validationState) and how various methods interact with it. Because all of Validate's methods are dependent on this object, providing this seemed the best way to document the behaviour. "State" is short-hand for an object that contains all of the form values to be tested against the defined schema. ```{...}``` represents that other code has been removed from the example to reduce potential confusion.
+Code blocks with ```// validation state ``` show a sample read-only [validationState](#validationState) and how various methods interact with it. Because all of Validate's methods are dependent on this object, providing this seemed the best way to document the behaviour. "State" is short-hand for an object that contains all of the form or data values to be tested against the defined schema. ```{...}``` represents unimportant code or unspecified file locations which have been removed from the example to reduce potential confusion.
 
 ***
 

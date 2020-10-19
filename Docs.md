@@ -224,41 +224,16 @@ Executes a validation function on a value and updates the [validationState](#val
 ```tsx
 import { PersonValidation } from '...';
 const { validate } = new PersonValidation();
-```
-```
-// starting validation state
-{
-  name: {
-    isValid: true,
-    errorMessage: '',
-  },
-}
-```
-```tsx
+
 state.name = 'Bob Ross';
 const validation = validate('name', state.name);
-// validation --> true
-// no change to validation state
+// validation --> boolean
 ```
 Or...
 ```tsx
 state.name = 'Bob Ross';
 const validation = validate('name', state.name, state);
 // state is optional parameter
-```
-```tsx
-state.name = '';
-const validation = validate('name', state.name);
-// validation --> false
-```
-```
-// updated validation state
-{
-  name: {
-    isValid: false,
-    errorMessage: 'Name is required.',
-  },
-}
 ```
 
 ***

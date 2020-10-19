@@ -269,7 +269,7 @@ const validation = validateAll(state);
 ***
 
 ### validateCustom
-Takes an array of custom arguments to call [validate](#validate) with and updates the [validationState](#validationState). Returns true if all validations pass.  If validateCustom receives a second parameter for state, that state will be used by default with each object of the array being validated. Use cases for validate custom are not common but have arisen during highly complex business logic validations as well as during multi-state backend routing validation for example during a register or login request where you might want to validate the data differently in the context of an existing vs non-existing user.
+Takes an array of custom arguments to call [validate](#validate) with and then updates the [validationState](#validationState). Returns true if all validations pass. Use cases for [validateCustom](#validateCustom) are not common but have arisen during highly complex business logic validations as well as during multi-state back-end validations for example during a register or login request where you might want to validate the data differently in the context of an existing vs non-existing user while still maintaining a single validation schema.
 
 #### Example 1:
 ```tsx
@@ -335,19 +335,6 @@ const valid = validateCustom([
 if (!valid) {
   // handle errors
 }
-```
-#### Example 2:
-```tsx
-const person = {
-  firstName: 'Bob',
-  lastName: 'Ross',
-  pets: ['dogs', 'cats', 'llamas'],
-  neighbor: { ... }
-}
-const valid = validateCustom([
-  { key: 'hasLlamas', value: person.pets },
-  { key: 'neighborIsMrRogers', value: person.neighbor },
-], state: person);
 ```
 
 ***

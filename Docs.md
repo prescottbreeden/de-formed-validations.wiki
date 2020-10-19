@@ -9,6 +9,7 @@ Validation will return an object that contains:
 * [getError](#getError)
 * [getFieldValid](#getFieldValid)
 * [isValid](#isValid)
+* [resetValidationState](#resetValidationState)
 * [validate](#validate)
 * [validateAll](#validateAll)
 * [validateIfTrue](#validateIfTrue)
@@ -56,6 +57,7 @@ Validation will return an object that contains:
 * [getError](#getError)
 * [getFieldValid](#getFieldValid)
 * [isValid](#isValid)
+* [resetValidationState](#resetValidationState)
 * [validate](#validate)
 * [validateAll](#validateAll)
 * [validateIfTrue](#validateIfTrue)
@@ -170,6 +172,36 @@ const canSubmit = isValid;
 // canSubmit --> true
 ```
 
+***
+
+### resetValidationState
+A function that will reset the validation state to its initial truthy state.  Useful for situations where either an already rendered form may dynamically receive new data on an event and the previous validation state needs to be cleared or if a form needs to be cleared of all data.
+
+#### Example:
+```
+// validation state
+{
+  age: {
+    isValid: false,
+    errorMessage: 'Cannot be a boomer.',
+  }
+}
+```
+```tsx
+const { resetValidationState, isValid } = PersonValidation();
+// isValid --> false
+resetValidationState();
+// isValid --> true
+```
+```
+// validation state
+{
+  age: {
+    isValid: true,
+    errorMessage: '',
+  }
+}
+```
 ***
 
 ### validate

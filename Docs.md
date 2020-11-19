@@ -126,15 +126,6 @@ const { validate } = new PersonValidation();
 
 validate('age', 70);
 ```
-```
-// will update the validation state automatically with:
-{
-  age: {
-    isValid: false,
-    errorMessage: 'Cannot be a boomer.',
-  }
-}
-```
 ```tsx
 const error = getError('age');
 // error --> 'Cannot be a boomer.'
@@ -152,15 +143,6 @@ const { getFieldValid, validate } = new PersonValidation();
 
 validate('age', 70);
 ```
-```
-// validation state
-{
-  age: {
-    isValid: false,
-    errorMessage: 'Cannot be a boomer.',
-  }
-}
-```
 ```tsx
 const valid = getFieldValid('age');
 // valid --> false
@@ -172,19 +154,6 @@ const valid = getFieldValid('age');
 A boolean that will be true if there are no errors in the [validationState](#validationState).
 
 #### Example:
-```
-// example validation state in a valid state
-{
-  name: {
-    isValid: true,
-    errorMessage: '',
-  },
-  age: {
-    isValid: true,
-    errorMessage: '',
-  }
-}
-```
 ```tsx
 const { isValid } = PersonValidation();
 // isValid --> true
@@ -199,15 +168,6 @@ A function that will reset the validation state to its initial truthy state.  Us
 ```tsx
 import { PersonValidation } from '...';
 const { isValid, resetValidationState } = new PersonValidation();
-```
-```
-// validation state in a falsey state
-{
-  age: {
-    isValid: false,
-    errorMessage: 'Cannot be a boomer.',
-  }
-}
 ```
 ```tsx
 // isValid --> false
@@ -392,7 +352,7 @@ A read-only object that tracks the validation information defined by the schema.
 interface ValidationState {
   [key: string]: {
     isValid: boolean;
-    error: string;
+    errors: string[];
   };
 };
 ```

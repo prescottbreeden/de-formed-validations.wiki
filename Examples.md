@@ -75,176 +75,174 @@ export const Example2: FC = () => {
 ***
 
 ## Nested Forms
-Nesting is not uncommon when handling dynamic forms where a user can add as many inputs as they need. Below is an example of a hypothetical form where additional dogs can be added by the user to the form, each requiring editing and submission validations.
+Nesting is not uncommon when handling dynamic forms where a user can add as many inputs as they need. Here is a [code sandbox](https://codesandbox.io/s/ecstatic-cori-y2skp) with multiple nested forms but the basic idea is sketched out below.
 
-### Nested Validation Schema
+### Nested Phone Validation Schema
 ```tsx
-import {useValidation} from 'de-formed-validations';
-import {Person, Dog} from '...';
+import { useValidation } from 'de-formed-validations';
+import { replace } from 'ramda';
+import { Phone } from 'types/phone.type';
+import { compose } from 'utilities/general.utils';
+import {
+  isLength,
+  stringIsNotEmpty,
+  stringIsNumbers,
+} from 'utilities/validation.utils';
 
-export const DogValidation = () => {
-  return useValidation<Person>({
+// PhoneValidation :: () -> ValidationObject<Phone>
+export const PhoneValidation = () => {
+  return useValidation<Phone>({
+    number: [
+      {
+        errorMessage: 'Number is required.',
+        validation: stringIsNotEmpty,
+      },
+      {
+        errorMessage: 'Can only have digits.',
+        validation: compose(
+          stringIsNumbers,
+          replace(/[-.() ]/g, '')
+        ),
+      },
+      {
+        errorMessage: 'Must be 10 digits.',
+        validation: compose(
+          isLength(10),
+          replace(/[-.() ]/g, '')
+        ),
+      },
+    ],
+    description: [
+      {
+        errorMessage: 'Description is required.',
+        validation: stringIsNotEmpty,
+      },
+    ],
+  });
+};
+```
+### Nested Pet Validation Schema
+```tsx
+import { useValidation } from 'de-formed-validations';
+import { Pet } from 'types/pet.type';
+import { isCat, isDog } from 'utilities/pet.utils';
+import { matchString, stringIsNotEmpty } from 'utilities/validation.utils';
+
+// PetValidation :: () -> ValidationObject<Pet>
+export const PetValidation = () => {
+  return useValidation<Pet>({
     name: [
       {
         errorMessage: 'Name is required.',
-        validation: (val: string) => val.length > 0,
+        validation: stringIsNotEmpty,
       },
     ],
     breed: [
       {
-        errorMessage: 'Must be a breed from valid list.',
-        validation: (val: string) => breedList.includes(val),
+        errorMessage: 'Breed is required.',
+        validation: stringIsNotEmpty,
+      },
+      {
+        errorMessage: 'Garfield is a Persian/Tabby',
+        validation: (val: string, pet: Pet) => {
+          if (isCat(pet)) {
+            return matchString(pet.name, 'Garfield')
+              ? matchString(val, 'Persian/Tabby')
+              : true;
+          }
+          return true;
+        },
+      },
+    ],
+    favoriteChewToy: [
+      {
+        errorMessage: 'Favorite Chew Toy is required.',
+        validation: (val: string, pet: Pet) => {
+          return isDog(pet) ? stringIsNotEmpty(val) : true;
+        },
+      },
+    ],
+    sleepingHabits: [
+      {
+        errorMessage: 'Sleeping Habits is required.',
+        validation: (val: string, pet: Pet) => {
+          return isCat(pet) ? stringIsNotEmpty(val) : true;
+        },
       },
     ],
   });
 };
 ```
+### Contact Validation:
 ```tsx
-import {useValidation} from 'de-formed-validations';
-import {Person, Dog} from '...';
-import {DogValidation} from '...';
+import { useValidation } from 'de-formed-validations';
+import { map } from 'ramda';
+import { Contact } from 'types/contact.type';
+import { Pet } from 'types/pet.type';
+import { all, compose } from 'utilities/general.utils';
+import {
+  containsNoNumbers,
+  emailIsValid,
+  stringIsLessThan,
+  stringIsNotEmpty,
+} from 'utilities/validation.utils';
+import { PetValidation } from './pet.validation';
+import { PhoneValidation } from './phone.validation';
 
-export const PersonValidation = () => {
-  const { validateAll: validateDog } = DogValidation();
-  return useValidation<Person>({
+// ContactValidation :: () -> ValidationObject<Contact>
+export const ContactValidation = () => {
+  const { validateAll: validatePhone } = PhoneValidation();
+  const { validateAll: validatePet } = PetValidation();
+  return useValidation<Contact>({
     name: [
       {
-        errorMessage: 'Must be Bob Ross.',
-        validation: (val: string) => {
-          return val.toLowerCase() === 'bob ross';
-        }
+        errorMessage: 'Name is required.',
+        validation: stringIsNotEmpty,
+      },
+      {
+        errorMessage: 'Name cannot contain numbers.',
+        validation: containsNoNumbers,
+      },
+      {
+        errorMessage: 'Name must be less than 40 characters.',
+        validation: stringIsLessThan(40),
       },
     ],
-    age: [
+    subscriptionEmail: [
       {
-        errorMessage: 'Must be at least 18.',
-        validation: (val: number) => val >= 18,
+        errorMessage: 'Please provide an email.',
+        validation: (val: string, contact: Contact) => {
+          return contact.isSubcribed ? stringIsNotEmpty(val) : true;
+        },
+      },
+      {
+        errorMessage: 'Email is invalid.',
+        validation: (val: string, contact: Contact) => {
+          return contact.isSubcribed ? emailIsValid(val) : true;
+        },
+      },
+    ],
+    phones: [
+      {
+        errorMessage: 'Not all phones provided are valid.',
+        validation: compose(
+          all,
+          map(validatePhone)
+        ),
       },
     ],
     dog: [
       {
-        errorMessage: 'All Dogs must be valid.',
-        validation: (dogs: Dog[]) => {
-          return dogs.reduce((prev: boolean, dog: Dog) => validateDog(dog), true);
-        }
-      }
-    ]
+        errorMessage: 'Must be a valid dog.',
+        validation: (val: Pet) => validatePet(val),
+      },
+    ],
+    cat: [
+      {
+        errorMessage: 'Must be a valid cat.',
+        validation: (val: Pet) => validatePet(val),
+      },
+    ],
   });
-};
-```
-### Top Level Form:
-```tsx
-import React, { useState, FC } from 'react';
-import { Dog, Person, emptyPerson } from 'types';
-import { PersonValidation } from 'examples/validationSchemas/Person.validation';
-import { DogForm } from './DogForm';
-import { upsertItem } from 'util/utilities';
-
-export const Example3: FC = () => {
-
-  const [state, setState] = useState<Person>(emptyPerson());
-  const [runValidations, setRunValidations] = useState<boolean>(false);
-
-  const {
-    validateAll,
-    validateOnBlur,
-    validateOnChange,
-    getError,
-  } = PersonValidation();
-
-  const onPersonChange = (event: any) => { ... };
-  const handleOnChange = validateOnChange(onPersonChange, state);
-  const handleOnBlur = validateOnBlur(state);
-  const handleDogChange = (index: number) => (event: any) => { ... };
-  const handleSubmit = (e: any) => { ... };
-
-  return (
-    <form onSubmit={handleSubmit}>
-      <div>
-        <label>Name</label>
-        <input
-          name="name"
-          onBlur={handleOnBlur}
-          onChange={handleOnChange}
-          value={state.name}
-        />
-        {getError('name') && <p>{getError('name')}</p>}
-      </div>
-      <div>
-        <label>Age</label>
-        <input
-          name="age"
-          onBlur={handleOnBlur}
-          onChange={handleOnChange}
-          value={state.age}
-        />
-        {getError('age') && <p>{getError('age')}</p>}
-      </div>
-      {state.dog.map((dog: Dog, index: number) => (
-        <DogForm
-          key={index}
-          dog={dog}
-          onChange={handleDogChange(index)}
-          runValidations={runValidations}
-        />
-      ))}
-      <button>Submit</button>
-    </form>
-  );
-};
-```
-### Nested Form Element:
-```tsx
-import React, {FC, useEffect} from 'react';
-import { Dog } from 'types';
-import { DogValidation } from 'examples/validationSchemas/Dog.validation';
-
-type DogFormProps = {
-  dog: Dog;
-  onChange: (event: any) => any;
-  runValidations: boolean;
-};
-
-export const DogForm: FC<DogFormProps> = (props) => {
-
-  const { dog, onChange, runValidations } = props;
-  const {
-    validateOnBlur,
-    validateOnChange,
-    getError,
-    validateAll,
-  } = DogValidation();
-
-  const handleDogBlur = validateOnBlur(dog);
-  const handleDogChange = validateOnChange(onChange, dog);
-
-  useEffect(() => {
-    runValidations && validateAll(dog);
-  }, [runValidations]);
-
-  return (
-    <>
-      <div>
-        <label>Dog Name</label>
-        <input
-          name="name"
-          onBlur={handleDogBlur}
-          onChange={handleDogChange}
-          value={dog.name}
-        />
-        {getError('name') && <p>{getError('name')}</p>}
-      </div>
-      <div>
-        <label>Breed</label>
-        <input
-          name="breed"
-          onBlur={handleDogBlur}
-          onChange={handleDogChange}
-          value={dog.breed}
-        />
-        {getError('breed') && <p>{getError('breed')}</p>}
-      </div>
-    </>
-  );
 };
 ```

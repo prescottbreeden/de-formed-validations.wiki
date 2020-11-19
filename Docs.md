@@ -69,6 +69,8 @@ export const PersonValidation = () => new Validation<Person>({
 React hook that receives the validation schema as its argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
 
 Validation will return an object that contains:
+* forceValidationState
+* getAllErrors
 * [getError](#getError)
 * [getFieldValid](#getFieldValid)
 * [isValid](#isValid)

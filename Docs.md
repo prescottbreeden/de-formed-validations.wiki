@@ -18,6 +18,8 @@ When supplying a validation function with an argument for state, it is assumed t
 JavaScript class that receives the validation schema as its constructor argument. Schemas are represented by a property name and an array of validation properties containing an error message and a validation function. 
 
 Validation will return an object that contains:
+* forceValidationState
+* getAllErrors
 * [getError](#getError)
 * [getFieldValid](#getFieldValid)
 * [isValid](#isValid)

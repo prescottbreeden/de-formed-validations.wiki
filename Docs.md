@@ -1,7 +1,8 @@
-## {...}
+## Preface
+### {...}
 ```{...}``` represents unimportant code or unspecified file locations which have been removed from the example to reduce potential confusion.
 
-## State
+### State
 "State" (as an argument) is short-hand for an object that contains all of the form or data values to be tested against the defined schema. 
 
 ***

@@ -167,23 +167,10 @@ A function that will reset the validation state to its initial truthy state.  Us
 #### Example:
 ```tsx
 import { PersonValidation } from '...';
-const { isValid, resetValidationState } = new PersonValidation();
+const { resetValidationState } = new PersonValidation();
 ```
 ```tsx
-// isValid --> false
-
 resetValidationState();
-
-// isValid --> true
-```
-```
-// validation state returned to initial truthy state
-{
-  age: {
-    isValid: true,
-    errorMessage: '',
-  }
-}
 ```
 ***
 
